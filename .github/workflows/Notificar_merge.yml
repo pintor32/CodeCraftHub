@@ -4,12 +4,13 @@ on:
   pull_request:
     branches:
       - main
-    types: [closed]
+    types:
+      - closed
 
 jobs:
   comentar-y-notificar:
     if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
 
     permissions:
       contents: read
@@ -24,18 +25,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           COMENTARIO: |
-            🔔** Notificación de pull a Main**
+            ## 🔔 Notificación de merge a Main
 
-            Se ha aprobado el pull request a la rama main del siguiente repositorio:
-            ✅** Repositorio:** https://github.com/${{ github.repository }}
+            Se ha aprobado el pull request a la rama **main** del siguiente repositorio.
+
+            ✅ **Repositorio:** https://github.com/${{ github.repository }}
 
             ---
-            📋### Detalles del Pull Request:
-            * **Título:** "${{ github.event.pull_request.title }}"
-            * **Autor:** @${{ github.event.pull_request.user.login }}
-            * **Enlace directo al PR:** ${{ github.event.pull_request.html_url }}
-            * **Documentos del cambio:** https://graval.sharepoint.com/:f:/r/sites/GestiondeCambiosAurora/Documentos%20compartidos/BOCC%20-%20Cambios?d=w78b149c9e3b24bb681a995c11c775296&csf=1&web=1&e=Cxns0x'
 
-            cc: @jpintor_bocc, @pintor32
+            ## 📋 Detalles del Pull Request
+
+            - **Título:** ${{ github.event.pull_request.title }}
+            - **Autor:** @${{ github.event.pull_request.user.login }}
+            - **Enlace directo al PR:** ${{ github.event.pull_request.html_url }}
+            - **Documentos del cambio:** [📁 Carpeta de Gestión de Cambios Aurora](https://graval.sharepoint.com/:f:/r/sites/GestiondeCambiosAurora/Documentos%20compartidos/BOCC%20-%20Cambios?d=w78b149c9e3b24bb681a995c11c775296&csf=1&web=1&e=Cxns0x)
+
+            ---
+
+            cc: @jpintor_bocc @pintor32
+
         run: |
-          gh pr comment $PR_NUMBER --body "$COMENTARIO"
+          gh pr comment "$PR_NUMBER" --body "$COMENTARIO"
