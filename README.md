@@ -118,6 +118,7 @@ Ejemplo:
 /api/courses/1
 
 Respuesta: 204 No Content al eliminar exitosamente el curso.
+PR GH Actions
 Respuesta: 404 Not Found si el curso no se encuentra.
 
 Solución de problemas
