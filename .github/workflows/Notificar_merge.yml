@@ -57,5 +57,5 @@ jobs:
 
         run: |
           gh pr comment "$PR_NUMBER" \
-            --repo "$REPOSITORIO" \
-            --body "$COMENTARIO"
+          --repo "${{ github.repository }}" \
+          --body "$COMENTARIO"
