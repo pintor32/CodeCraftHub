@@ -1,15 +1,15 @@
-name: Notificación de merge a rama Main
+name: Notificación de Pull Request a rama Main
 
 on:
   pull_request:
     branches:
       - main
     types:
-      - closed
+      - opened
+      - reopened
 
 jobs:
   comentar-y-notificar:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     permissions:
@@ -17,17 +17,27 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Descargar repositorio (Checkout)
-        uses: actions/checkout@v4
+      - name: Obtener nombre completo del autor
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOR_LOGIN: ${{ github.event.pull_request.user.login }}
+        run: |
+          AUTOR_NOMBRE=$(gh api "users/$AUTOR_LOGIN" --jq '.name // empty')
+
+          if [ -z "$AUTOR_NOMBRE" ]; then
+            AUTOR_NOMBRE="$AUTOR_LOGIN"
+          fi
+
+          echo "AUTOR_NOMBRE=$AUTOR_NOMBRE" >> "$GITHUB_ENV"
 
       - name: Crear comentario nativo en el PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           COMENTARIO: |
-            ## 🔔 Notificación de merge a Main
+            ## 🔔 Notificación de Pull Request a Main
 
-            Se ha aprobado el pull request a la rama **main** del siguiente repositorio.
+            Se ha creado o reabierto un Pull Request hacia la rama **main** del siguiente repositorio.
 
             ✅ **Repositorio:** https://github.com/${{ github.repository }}
 
@@ -36,9 +46,9 @@ jobs:
             ## 📋 Detalles del Pull Request
 
             - **Título:** ${{ github.event.pull_request.title }}
-            - **Autor:** @${{ github.event.pull_request.user.login }}
+            - **Autor:** ${{ env.AUTOR_NOMBRE }} (@${{ github.event.pull_request.user.login }})
             - **Enlace directo al PR:** ${{ github.event.pull_request.html_url }}
-            - **Documentos del cambio:** [📁 Carpeta de Gestión de Cambios Aurora](https://graval.sharepoint.com/:f:/r/sites/GestiondeCambiosAurora/Documentos%20compartidos/BOCC%20-%20Cambios?d=w78b149c9e3b24bb681a995c11c775296&csf=1&web=1&e=Cxns0x)
+            - **Documentos de Certificación:** 📁 Certificación (enlace pendiente por definir)
 
             ---
 
