@@ -34,6 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORIO: ${{ github.repository }}
           COMENTARIO: |
             ## 🔔 Notificación de Pull Request a Main
 
@@ -55,4 +56,6 @@ jobs:
             cc: @jpintor_bocc @pintor32
 
         run: |
-          gh pr comment "$PR_NUMBER" --body "$COMENTARIO"
+          gh pr comment "$PR_NUMBER" \
+            --repo "$REPOSITORIO" \
+            --body "$COMENTARIO"
