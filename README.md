@@ -121,4 +121,4 @@ Respuesta: 204 No Content al eliminar exitosamente el curso.
 Respuesta: 404 Not Found si el curso no se encuentra.
 
 Solución de problemas
-Error: Curso no encontrado: Asegúrate de que estás utilizando un ID válido para los cursos.
+Error: Curso no encontrado: Asegúrate de que estás utilizando un ID válido para los cursos
