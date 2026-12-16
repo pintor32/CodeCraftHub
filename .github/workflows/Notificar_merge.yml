@@ -17,6 +17,11 @@ jobs:
       pull-requests: write
 
     steps:
+
+      # ==========================================
+      # 1. Obtener nombre completo del autor
+      # ==========================================
+
       - name: Obtener nombre completo del autor
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -30,11 +35,60 @@ jobs:
 
           echo "AUTOR_NOMBRE=$AUTOR_NOMBRE" >> "$GITHUB_ENV"
 
+      # ==========================================
+      # 2. Obtener número de cambio del título
+      # ==========================================
+
+      - name: Obtener número de cambio del PR
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" =~ ^(C[0-9]+)[[:space:]]*-[[:space:]]* ]]; then
+
+            NUMERO_CAMBIO="${BASH_REMATCH[1]}"
+
+            echo "NUMERO_CAMBIO=$NUMERO_CAMBIO" >> "$GITHUB_ENV"
+
+            echo "Número de cambio identificado: $NUMERO_CAMBIO"
+
+          else
+
+            echo "::error::El título del PR debe iniciar con el número del cambio seguido de un guion."
+
+            exit 1
+
+          fi
+
+      # ==========================================
+      # 3. Consultar certificación en SharePoint
+      # ==========================================
+
+      # PENDIENTE:
+      #
+      # Consultar el archivo Excel de SharePoint.
+      #
+      # Buscar el registro cuyo número de cambio
+      # coincida con NUMERO_CAMBIO.
+      #
+      # Obtener el enlace de certificación.
+      #
+      # Guardar el resultado en:
+      #
+      # CERTIFICACION_URL
+      #
+      # Ejemplo:
+      # C56965 -> URL registrada en Excel
+
+      # ==========================================
+      # 4. Crear comentario en el Pull Request
+      # ==========================================
+
       - name: Crear comentario nativo en el PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORIO: ${{ github.repository }}
+
           COMENTARIO: |
             ## 🔔 Notificación de Pull Request a Main
 
@@ -47,15 +101,19 @@ jobs:
             ## 📋 Detalles del Pull Request
 
             - **Título:** ${{ github.event.pull_request.title }}
+            - **Número de cambio:** ${{ env.NUMERO_CAMBIO }}
             - **Autor:** ${{ env.AUTOR_NOMBRE }} (@${{ github.event.pull_request.user.login }})
             - **Enlace directo al PR:** ${{ github.event.pull_request.html_url }}
-            - **Documentos de Certificación:** 📁 Certificación (enlace pendiente por definir)
+            - **Documentos de Certificación:** 📁 Certificación ${{ env.NUMERO_CAMBIO }} (enlace pendiente por definir)
 
             ---
 
-            cc: @jpintor_bocc @pintor32
+            cc: @jpintor_bocc
+
+          # Equipo pendiente de incluir en las notificaciones:
+          # @bocc-principal/githubEMU-ESB-fbd-apprv
 
         run: |
           gh pr comment "$PR_NUMBER" \
-          --repo "${{ github.repository }}" \
-          --body "$COMENTARIO"
+            --repo "$REPOSITORIO" \
+            --body "$COMENTARIO"
